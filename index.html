@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSEP — Luminae Signal Expression Protocol</title>
+<meta name="description" content="LSEP (Luminae Signal Expression Protocol) is an open-source protocol defining how robots communicate their internal state to nearby humans through coordinated light, sound, and motion. 9 states, 3 modalities, MIT licensed.">
+<link rel="canonical" href="https://lsep.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LSEP">
+<meta property="og:title" content="LSEP — Luminae Signal Expression Protocol">
+<meta property="og:description" content="An open-source protocol defining how robots communicate their internal state to nearby humans through coordinated light, sound, and motion. 9 states, 3 modalities, MIT licensed.">
+<meta property="og:url" content="https://lsep.org/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LSEP — Luminae Signal Expression Protocol">
+<meta name="twitter:description" content="An open-source protocol defining how robots communicate their internal state to nearby humans through coordinated light, sound, and motion. 9 states, 3 modalities, MIT licensed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230A0E27'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='%2300D4AA' stroke-width='5'/%3E%3C/svg%3E">
+
+<!-- Google Analytics 4 (property lsep.org) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7CEK4MPWR9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7CEK4MPWR9');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0A0E27; --panel:#111738; --line:rgba(0,212,170,.15); --line-faint:#ffffff0f;
+    --text:#E8ECF4; --muted:#A0A8C0; --faint:#6b7d8e;
+    --teal:#00D4AA; --green:#4CAF50; --blue:#2196F3; --amber:#FFB300; --orange:#FF6B35; --red:#F44336;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --disp:'Space Grotesk','Inter',sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--disp);color:#fff;line-height:1.2}
+  p{color:var(--muted)}
+  a{color:var(--text)}
+  section{scroll-margin-top:84px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:100;background:rgba(10,14,39,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-faint)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:2px;color:#fff;text-decoration:none}
+  .brand span{color:var(--teal)}
+  .nav-links{display:flex;gap:28px;align-items:center}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:#fff}
+  .nav-links a.gh{color:var(--teal)}
+
+  /* Hero */
+  .hero{text-align:center;padding:72px 0 24px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--teal);text-transform:uppercase;margin-bottom:18px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--amber);border:1px solid #FFB30044;border-radius:20px;padding:5px 14px;margin-bottom:22px;text-decoration:none;transition:border-color .2s}
+  .badge:hover{border-color:#FFB300aa}
+  h1{font-size:52px;letter-spacing:-.5px;max-width:860px;margin:0 auto}
+  .lead{font-size:20px;color:var(--muted);max-width:640px;margin:20px auto 0}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:12px 28px;font-weight:600;font-size:16px;text-decoration:none;transition:background .2s,transform .2s}
+  .btn:hover{background:#E55A2B;transform:translateY(-2px)}
+  .cta-sub{margin-top:16px;font-size:14px}
+  .cta-sub a{color:var(--teal);text-decoration:none}
+  .cta-sub a:hover{text-decoration:underline}
+
+  /* State ring */
+  #lsep-hero{display:flex;justify-content:center;margin:34px auto 0;max-width:700px}
+  #lsep-ring{position:relative;width:230px;height:230px}
+  .ring-svg{width:100%;height:100%;animation:lsep-rotate 18s linear infinite}
+  @keyframes lsep-rotate{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.ring-svg{animation:none}}
+  .ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#fff}
+  .ring-label .state{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:2px;transition:color .8s}
+  .ring-label .desc{font-size:11px;color:#889;margin-top:4px}
+  #lsep-states{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:520px;margin:22px auto 0}
+  #lsep-states .st{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;font-family:var(--mono);cursor:default;opacity:.5;transition:all .5s;border:1px solid transparent}
+  #lsep-states .st.on{opacity:1;transform:scale(1.1)}
+
+  /* Social proof strip */
+  #social-proof{display:flex;justify-content:center;flex-wrap:wrap;gap:24px;padding:12px 0;margin:26px auto 0;max-width:640px;border-top:1px solid var(--line-faint)}
+  #social-proof .bp{color:var(--faint);font-size:12px;display:flex;align-items:center;gap:5px}
+
+  /* Sections + cards */
+  .section{padding:64px 0 8px}
+  .grid{display:grid;gap:20px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px 24px;text-align:center}
+  .card .icon{display:flex;justify-content:center;margin-bottom:14px}
+  .card h3{font-size:19px;margin-bottom:8px}
+  .card p{font-size:15px}
+  .card .cat{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+  .card.slim{padding:20px 16px}
+  .card.slim h3{font-size:16px;margin:0}
+  .footnote{text-align:center;font-size:12px;color:var(--faint);margin-top:16px}
+
+  /* Community (replaces newsletter form) */
+  .community{text-align:center;padding:80px 0 64px}
+  .community h2{font-size:34px}
+  .community p{max-width:520px;margin:14px auto 0;font-size:16px}
+
+  /* Footer */
+  footer{text-align:center;padding:28px 0 22px;margin-top:24px;border-top:1px solid var(--line-faint);font-size:12px;color:var(--faint);line-height:2}
+  footer a{color:var(--faint);text-decoration:none;margin:0 10px}
+  footer a:hover{color:#fff}
+
+  @media (max-width:809px){
+    .nav-links{gap:16px}
+    .nav-links a:not(.gh){display:none}
+    h1{font-size:30px}
+    .lead{font-size:17px}
+    .hero{padding:44px 0 16px}
+    #lsep-ring{width:180px;height:180px}
+    .g3,.g4{grid-template-columns:1fr;max-width:340px;margin:0 auto}
+    .section{padding:44px 0 4px}
+    #social-proof{gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">LSEP<span>.</span></a>
+    <div class="nav-links">
+      <a href="#spec-section">Specification</a>
+      <a href="#how-section">How It Works</a>
+      <a href="#diff-section">Differentiators</a>
+      <a href="#oss-section">Open Source</a>
+      <a class="gh" href="https://github.com/NemanjaGalic/LSEP" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap" id="top">
+  <div class="kicker">Luminae Signal Expression Protocol (LSEP)</div>
+  <div>
+    <a class="badge" href="https://github.com/NemanjaGalic/LSEP/blob/main/LSEP_SPECIFICATION_v2.0.md" target="_blank" rel="noopener">Spec v2.1-rc1 (release candidate)</a>
+  </div>
+  <h1>The Open Standard for Human&#8209;Robot Communication</h1>
+  <p class="lead">340,000 humanoid robots by 2030. Zero communication standards. Until now.</p>
+  <div class="cta-row">
+    <a class="btn" href="https://github.com/NemanjaGalic/LSEP/blob/main/LSEP_SPECIFICATION_v2.0.md" target="_blank" rel="noopener">View Specification</a>
+    <a class="btn" href="https://github.com/NemanjaGalic/LSEP" target="_blank" rel="noopener">Star on GitHub</a>
+  </div>
+  <div class="cta-sub"><a href="https://discourse.openrobotics.org/t/56847" target="_blank" rel="noopener">Join the discussion on ROS Discourse &rarr;</a></div>
+
+  <div id="lsep-hero">
+    <div id="lsep-ring">
+      <svg class="ring-svg" viewBox="0 0 280 280" aria-hidden="true">
+        <defs>
+          <linearGradient id="rg" gradientTransform="rotate(0)">
+            <stop offset="0%" stop-color="#00D4AA"/><stop offset="17%" stop-color="#4CAF50"/>
+            <stop offset="33%" stop-color="#2196F3"/><stop offset="50%" stop-color="#FFB300"/>
+            <stop offset="67%" stop-color="#FF6B35"/><stop offset="83%" stop-color="#F44336"/>
+            <stop offset="100%" stop-color="#00D4AA"/>
+          </linearGradient>
+        </defs>
+        <circle cx="140" cy="140" r="125" fill="none" stroke="url(#rg)" stroke-width="6" opacity=".3"/>
+        <circle cx="140" cy="140" r="125" fill="none" stroke="url(#rg)" stroke-width="6" stroke-dasharray="60 725" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-label">
+        <div class="state" id="rl-state" style="color:#00D4AA">IDLE</div>
+        <div class="desc" id="rl-desc">Safe standby</div>
+      </div>
+    </div>
+  </div>
+  <div id="lsep-states" aria-label="The six LSEP core states">
+    <div class="st on" style="color:#00D4AA;border-color:#00D4AA44">IDLE</div>
+    <div class="st" style="color:#4CAF50;border-color:#4CAF5044">AWARENESS</div>
+    <div class="st" style="color:#2196F3;border-color:#2196F344">INTENT</div>
+    <div class="st" style="color:#FFB300;border-color:#FFB30044">CARE</div>
+    <div class="st" style="color:#FF6B35;border-color:#FF6B3544">CRITICAL</div>
+    <div class="st" style="color:#F44336;border-color:#F4433644">THREAT</div>
+  </div>
+  <div id="social-proof">
+    <div class="bp"><span style="color:#00D4AA">&#10003;</span> Engineer-Reviewed</div>
+    <div class="bp"><span style="color:#2196F3">&#9889;</span> MIT Licensed</div>
+    <div class="bp"><span style="color:#FFB300">&#9733;</span> Open Standard</div>
+    <div class="bp"><span style="color:#FF6B35">&#9670;</span> Spec v2.1-rc1</div>
+  </div>
+</header>
+
+<section class="section" id="spec-section" aria-label="Why a shared protocol">
+  <div class="wrap grid g3">
+    <div class="card">
+      <div class="icon"><svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="3" fill="none" stroke="#FF6B35" stroke-width="1.5" opacity=".5"/><path d="M18 18h12M18 24h8" fill="none" stroke="#FF6B35" stroke-width="1.5" stroke-linecap="round" opacity=".3"/><path d="M30 16l-8 8M22 16l8 8" fill="none" stroke="#FF6B35" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>No standard exists.</h3>
+      <p>Today, robots lack a universal communication protocol, creating massive silos.</p>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v30M16 38h16M12 14h24" fill="none" stroke="#2196F3" stroke-width="1.5" stroke-linecap="round"/><path d="M9 14l3 10h-6zM39 14l-3 10h6z" fill="none" stroke="#2196F3" stroke-width="1.2" opacity=".5"/></svg></div>
+      <h3>Regulation without protocol.</h3>
+      <p>Global regulations demand compliance, but don&rsquo;t define how to communicate intentions.</p>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="86" height="72" viewBox="0 0 57 48" aria-hidden="true"><circle cx="18" cy="24" r="12" fill="none" stroke="#00D4AA" stroke-width="1.5" opacity=".5"/><circle cx="39" cy="24" r="12" fill="none" stroke="#00D4AA" stroke-width="1.5" opacity=".5"/><path d="M26 20c2-3 5-3 7 0" fill="none" stroke="#00D4AA" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <h3>Trust cannot be ad-hoc.</h3>
+      <p>Ad-hoc signals fail at scale. Universal trust requires universal language.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how-section" aria-label="How it works">
+  <div class="wrap grid g3">
+    <div class="card">
+      <div class="cat">Safety</div>
+      <h3>Physics-Based</h3>
+    </div>
+    <div class="card">
+      <div class="cat">Motion</div>
+      <h3>Bezier Transitions</h3>
+    </div>
+    <div class="card">
+      <div class="cat">Reliability</div>
+      <h3>Hysteresis &amp; Redundancy</h3>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="diff-section" aria-label="Differentiators">
+  <div class="wrap">
+    <div class="grid g4">
+      <div class="card slim"><h3>Physics-Based Safety</h3></div>
+      <div class="card slim"><h3>Bezier Curve Transitions</h3></div>
+      <div class="card slim"><h3>Hysteresis Protection</h3></div>
+      <div class="card slim"><h3>Trimodal Redundancy</h3></div>
+    </div>
+    <div class="grid g4" style="margin-top:20px">
+      <div class="card slim"><h3>EU AI Act</h3></div>
+      <div class="card slim"><h3>ISO 13482</h3></div>
+      <div class="card slim"><h3>Machinery Regulation</h3></div>
+      <div class="card slim"><h3>Non-Discrimination</h3></div>
+    </div>
+    <p class="footnote">Designed with these frameworks in mind &mdash; conformance is not claimed.</p>
+  </div>
+</section>
+
+<section class="section" id="oss-section" aria-label="Who LSEP is for">
+  <div class="wrap grid g3">
+    <div class="card">
+      <div class="icon"><svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="3" fill="#FF6B35" opacity=".6"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#FF6B35" stroke-width="1" opacity=".4"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#FF6B35" stroke-width="1" opacity=".4" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#FF6B35" stroke-width="1" opacity=".4" transform="rotate(120 24 24)"/></svg></div>
+      <h3>Robot manufacturers.</h3>
+      <p>Focus on your innovation, not designing comm protocols. Plug-and-play standards.</p>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 38C14 38 14 10 24 10s10 28 18 28" fill="none" stroke="#2196F3" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="38" r="2.5" fill="#2196F3" opacity=".5"/><circle cx="24" cy="10" r="2.5" fill="#2196F3" opacity=".5"/><circle cx="42" cy="38" r="2.5" fill="#2196F3" opacity=".5"/></svg></div>
+      <h3>Safety engineers.</h3>
+      <p>Integrate compliance and safety from day one. Avoid regulatory surprises.</p>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><path d="M20 10l-12 7v8c0 7 5 11 12 13" fill="none" stroke="#00D4AA" stroke-width="1" opacity=".3"/><path d="M28 10l12 7v8c0 7-5 11-12 13" fill="none" stroke="#00D4AA" stroke-width="1" opacity=".3"/><path d="M24 8l14 8v10c0 8-6 13-14 16C16 39 10 34 10 26V16L24 8z" fill="none" stroke="#00D4AA" stroke-width="1.5"/><path d="M20 26l3 3 5-5" fill="none" stroke="#00D4AA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3>Insurers and regulators.</h3>
+      <p>Independent, auditable, and transparent safety signals for risk assessment.</p>
+    </div>
+  </div>
+</section>
+
+<section class="community wrap" id="news-section" aria-label="Follow the work">
+  <h2>Follow the work.</h2>
+  <p>The specification, reference materials, and every change live in the open. No mailing list &mdash; watch the repository or join the thread.</p>
+  <div class="cta-row">
+    <a class="btn" href="https://github.com/NemanjaGalic/LSEP" target="_blank" rel="noopener">Star on GitHub</a>
+    <a class="btn" href="https://discourse.openrobotics.org/t/56847" target="_blank" rel="noopener">Join the discussion on ROS Discourse</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    &copy; 2026 LSEP &ndash; Luminae Signal Expression Protocol. A research project of the Experience Design Institute.<br>
+    <a href="https://github.com/NemanjaGalic/LSEP" target="_blank" rel="noopener">&#9733; GitHub</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="imprint.html">Imprint</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var states=[
+    {n:"IDLE",c:"#00D4AA",d:"Safe standby"},
+    {n:"AWARENESS",c:"#4CAF50",d:"Human detected"},
+    {n:"INTENT",c:"#2196F3",d:"Approaching"},
+    {n:"CARE",c:"#FFB300",d:"Close proximity"},
+    {n:"CRITICAL",c:"#FF6B35",d:"Imminent contact"},
+    {n:"THREAT",c:"#F44336",d:"Emergency"}
+  ];
+  var idx=0;
+  var stEl=document.getElementById("rl-state");
+  var dsEl=document.getElementById("rl-desc");
+  var chips=document.querySelectorAll("#lsep-states .st");
+  function cycle(){
+    chips.forEach(function(c){c.classList.remove("on")});
+    chips[idx].classList.add("on");
+    stEl.textContent=states[idx].n;
+    stEl.style.color=states[idx].c;
+    dsEl.textContent=states[idx].d;
+    idx=(idx+1)%states.length;
+  }
+  cycle();
+  setInterval(cycle,3000);
+})();
+</script>
+
+</body>
+</html>
